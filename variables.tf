@@ -37,11 +37,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.sesv2_email_identities : (
+        v.dkim_signing_attributes == null || (v.dkim_signing_attributes.domain_signing_private_key == null || ((length(v.dkim_signing_attributes.domain_signing_private_key) >= 1 && length(v.dkim_signing_attributes.domain_signing_private_key) <= 20480)))
+      )
+    ])
+    error_message = "all of: must be between 1 and 20480 characters (1 further check(s) enforced by the provider, not mirrored here)"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sesv2_email_identities : (
         v.dkim_signing_attributes == null || (v.dkim_signing_attributes.domain_signing_selector == null || (length(v.dkim_signing_attributes.domain_signing_selector) >= 1 && length(v.dkim_signing_attributes.domain_signing_selector) <= 63))
       )
     ])
     error_message = "must be between 1 and 63 characters"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
